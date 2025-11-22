@@ -1,0 +1,58 @@
+{
+    "system_info": {
+        "platform": "Linux-5.15.153.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+        "processor": "x86_64",
+        "cpu_count": 6,
+        "cpu_count_logical": 12,
+        "cpu_freq": 2208.0060000000003,
+        "memory_total_gb": 15.481620788574219,
+        "python_version": "3.12.3",
+        "pytorch_version": "2.5.1+cu121"
+    },
+    "num_threads": 1,
+    "model_size": {
+        "total_parameters": 816906,
+        "trainable_parameters": 816906,
+        "parameter_size_mb": 3.1162490844726562,
+        "buffer_size_mb": 0.06404876708984375,
+        "total_size_mb": 3.1802978515625,
+        "file_size_mb": 3.261195182800293
+    },
+    "accuracy": {
+        "overall_accuracy": 10.0,
+        "correct": 1000,
+        "total": 10000,
+        "class_accuracies": {
+            "airplane": 0.0,
+            "automobile": 0.0,
+            "bird": 0.0,
+            "cat": 100.0,
+            "deer": 0.0,
+            "dog": 0.0,
+            "frog": 0.0,
+            "horse": 0.0,
+            "ship": 0.0,
+            "truck": 0.0
+        }
+    },
+    "latency": {
+        "mean_ms": 7.539061415940523,
+        "median_ms": 7.234150019939989,
+        "std_ms": 1.1962614200160724,
+        "min_ms": 5.546171043533832,
+        "max_ms": 14.378326013684273,
+        "p95_ms": 9.89192309207283,
+        "p99_ms": 11.389819516334683,
+        "num_runs": 1000
+    },
+    "throughput": {
+        "throughput_images_per_sec": 140.1478824780823,
+        "fps": 140.1478824780823,
+        "total_inferences": 1402,
+        "duration_sec": 10.003718752006534,
+        "latency_ms": 7.135320079890539
+    },
+    "model_name": "Pruned_FP32",
+    "model_path": "checkpoints/pruned/model_pruned.pth",
+    "description": "After structured pruning (FP32)"
+}

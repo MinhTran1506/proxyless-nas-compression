@@ -1,0 +1,58 @@
+{
+    "system_info": {
+        "platform": "Linux-5.15.153.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+        "processor": "x86_64",
+        "cpu_count": 6,
+        "cpu_count_logical": 12,
+        "cpu_freq": 2208.0060000000003,
+        "memory_total_gb": 15.481620788574219,
+        "python_version": "3.12.3",
+        "pytorch_version": "2.5.1+cu121"
+    },
+    "num_threads": 1,
+    "model_size": {
+        "total_parameters": 816906,
+        "trainable_parameters": 816906,
+        "parameter_size_mb": 3.1162490844726562,
+        "buffer_size_mb": 0.06404876708984375,
+        "total_size_mb": 3.1802978515625,
+        "file_size_mb": 3.2618818283081055
+    },
+    "accuracy": {
+        "overall_accuracy": 87.35,
+        "correct": 8735,
+        "total": 10000,
+        "class_accuracies": {
+            "airplane": 86.4,
+            "automobile": 95.1,
+            "bird": 83.2,
+            "cat": 73.7,
+            "deer": 87.3,
+            "dog": 83.0,
+            "frog": 89.7,
+            "horse": 91.0,
+            "ship": 92.5,
+            "truck": 91.6
+        }
+    },
+    "latency": {
+        "mean_ms": 8.442773893824778,
+        "median_ms": 8.14029699540697,
+        "std_ms": 1.5060998256725955,
+        "min_ms": 5.7379379868507385,
+        "max_ms": 19.343633961398154,
+        "p95_ms": 11.151975026587024,
+        "p99_ms": 13.204561356687915,
+        "num_runs": 1000
+    },
+    "throughput": {
+        "throughput_images_per_sec": 137.2876367402317,
+        "fps": 137.2876367402317,
+        "total_inferences": 1373,
+        "duration_sec": 10.00090053700842,
+        "latency_ms": 7.2839770844926575
+    },
+    "model_name": "Distilled_FP32",
+    "model_path": "checkpoints/distilled/model_distilled.pth",
+    "description": "After knowledge distillation (FP32)"
+}

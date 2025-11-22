@@ -1,0 +1,18 @@
+{
+  "checkpoints/nas/Model_NAS_best.pth": {
+    "file": "checkpoints/nas/Model_NAS_best.pth",
+    "size_mb": 6.41937255859375,
+    "accuracy": 93.65,
+    "latency_ms": 11.534168720245361,
+    "latency_std_ms": 2.039258299273016,
+    "throughput_fps": 86.69892250186604
+  },
+  "results/models/onnx/Model_NAS_INT8.onnx": {
+    "file": "results/models/onnx/Model_NAS_INT8.onnx",
+    "size_mb": 1.1194744110107422,
+    "accuracy": 93.16,
+    "latency_ms": 4.018289248148601,
+    "latency_std_ms": 0.6930339364800773,
+    "throughput_fps": 248.86212471159044
+  }
+}

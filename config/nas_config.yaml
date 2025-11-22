@@ -1,0 +1,122 @@
+# ProxylessNAS Configuration
+
+# Dataset Configuration
+dataset:
+  name: CIFAR10
+  root: ./data/cifar10
+  num_classes: 10
+  input_size: 32
+  download: true
+
+# Data Augmentation
+augmentation:
+  train:
+    - RandomCrop:
+        size: 32
+        padding: 4
+    - RandomHorizontalFlip:
+        p: 0.5
+    - ColorJitter:
+        brightness: 0.2
+        contrast: 0.2
+        saturation: 0.2
+  test:
+    - Resize:
+        size: 32
+
+# Search Space Configuration
+search_space:
+  # MobileNet-like search space
+  blocks:
+    - MBConv3  # Mobile Inverted Bottleneck, expansion=3
+    - MBConv6  # Mobile Inverted Bottleneck, expansion=6
+    - Identity  # Skip connection
+  
+  kernel_sizes: [3, 5, 7]
+  
+  # Network structure
+  num_stages: 5
+  channels_per_stage: [16, 24, 40, 80, 112]
+  num_blocks_per_stage: [1, 2, 3, 4, 1]
+  
+  # First and last layers (fixed)
+  first_conv_channels: 32
+  last_conv_channels: 1280
+
+# Search Strategy Configuration
+search:
+  method: gradient_based
+  
+  # Architecture parameters
+  arch_learning_rate: 0.01
+  arch_weight_decay: 0.001
+  arch_update_frequency: 1
+  
+  # Temperature for Gumbel Softmax
+  temperature:
+    init: 5.0
+    min: 0.5
+    decay: 0.965
+  
+  # Hardware constraint
+  hardware_constraint:
+    type: latency  # Options: latency, flops, energy
+    target: 50  # Target latency in ms (for edge device)
+    lambda_latency: 0.1  # Weight for latency loss
+  
+  # Search epochs
+  epochs: 50
+  warmup_epochs: 5
+
+# Training Configuration (after search)
+training:
+  epochs: 200
+  batch_size: 64
+  num_workers: 4
+  
+  # Optimizer
+  optimizer:
+    type: SGD
+    lr: 0.05
+    momentum: 0.9
+    weight_decay: 0.0001
+    nesterov: true
+  
+  # Learning rate scheduler
+  scheduler:
+    type: CosineAnnealingLR
+    T_max: 200
+    eta_min: 0.0001
+  
+  # Loss function
+  loss: CrossEntropyLoss
+  
+  # Regularization
+  dropout: 0.2
+  label_smoothing: 0.1
+
+# Validation Configuration
+validation:
+  batch_size: 256
+  frequency: 1  # Validate every N epochs
+
+# Checkpointing
+checkpoint:
+  save_dir: ./checkpoints/nas
+  save_frequency: 10
+  keep_best: 3
+  monitor: val_accuracy
+  mode: max
+
+# Logging
+logging:
+  log_dir: ./logs
+  tensorboard: true
+  wandb: false
+  print_frequency: 50
+
+# Hardware Settings
+hardware:
+  device: cpu  # Will use CPU for final deployment
+  num_threads: 1
+  seed: 42

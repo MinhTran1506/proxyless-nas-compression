@@ -1,0 +1,34 @@
+{
+    "models": {
+        "Original_NAS_FP32": {
+            "accuracy": 93.65,
+            "latency_ms": 7.8980380220027655,
+            "throughput_fps": 146.02994013560112,
+            "model_size_mb": 3.1802978515625,
+            "parameters": 816906,
+            "model_type": "pytorch"
+        },
+        "NAS_FP32_ONNX": {
+            "accuracy": 93.65,
+            "latency_ms": 2.7705802539976503,
+            "throughput_fps": 343.4802640705405,
+            "model_size_mb": 3.162533760070801,
+            "parameters": "N/A",
+            "model_type": "pytorch",
+            "speedup": 2.850680109557102,
+            "compression_ratio": 1.0056170440663696,
+            "accuracy_drop": 0.0
+        },
+        "Model_NAS_INT8": {
+            "accuracy": 92.97,
+            "latency_ms": 3.489862945988534,
+            "throughput_fps": 287.26245419396605,
+            "model_size_mb": 1.119476318359375,
+            "parameters": "N/A",
+            "model_type": "pytorch",
+            "speedup": 2.263137018340867,
+            "compression_ratio": 2.8408799716489925,
+            "accuracy_drop": 0.6800000000000068
+        }
+    }
+}

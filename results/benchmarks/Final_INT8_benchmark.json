@@ -1,0 +1,58 @@
+{
+    "system_info": {
+        "platform": "Linux-5.15.153.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+        "processor": "x86_64",
+        "cpu_count": 6,
+        "cpu_count_logical": 12,
+        "cpu_freq": 2208.0060000000003,
+        "memory_total_gb": 15.481620788574219,
+        "python_version": "3.12.3",
+        "pytorch_version": "2.5.1+cu121"
+    },
+    "num_threads": 1,
+    "model_size": {
+        "total_parameters": 705600,
+        "trainable_parameters": 705600,
+        "parameter_size_mb": 2.691650390625,
+        "buffer_size_mb": 0.06404876708984375,
+        "total_size_mb": 2.7556991577148438,
+        "file_size_mb": 2.987415313720703
+    },
+    "accuracy": {
+        "overall_accuracy": 87.29,
+        "correct": 8729,
+        "total": 10000,
+        "class_accuracies": {
+            "airplane": 86.5,
+            "automobile": 95.1,
+            "bird": 83.1,
+            "cat": 73.6,
+            "deer": 87.0,
+            "dog": 82.9,
+            "frog": 89.9,
+            "horse": 90.9,
+            "ship": 92.3,
+            "truck": 91.6
+        }
+    },
+    "latency": {
+        "mean_ms": 12.364456789568067,
+        "median_ms": 11.561161518329754,
+        "std_ms": 2.8611199332575397,
+        "min_ms": 8.43696400988847,
+        "max_ms": 37.524174025747925,
+        "p95_ms": 17.686946541653015,
+        "p99_ms": 21.855505963903852,
+        "num_runs": 1000
+    },
+    "throughput": {
+        "throughput_images_per_sec": 79.35801553883213,
+        "fps": 79.35801553883213,
+        "total_inferences": 794,
+        "duration_sec": 10.005290512985084,
+        "latency_ms": 12.60112155287794
+    },
+    "model_name": "Final_INT8",
+    "model_path": "checkpoints/quantized/Model_NAS_Final_INT8.pth",
+    "description": "Final compressed model (INT8)"
+}

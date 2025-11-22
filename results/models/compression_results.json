@@ -1,0 +1,14 @@
+{
+    "original": {
+        "accuracy": 93.54
+    },
+    "pruned": {
+        "accuracy": 10.0
+    },
+    "distilled": {
+        "accuracy": 86.61
+    },
+    "quantized": {
+        "accuracy": 86.56
+    }
+}

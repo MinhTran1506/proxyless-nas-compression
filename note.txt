@@ -1,0 +1,4 @@
+python ./demo/edge_simulation.py  --models results/models/onnx/Original_NAS_FP32.onnx results/models/onnx/Distilled_FP32.onnx results/models/onnx/Distilled_INT8.onnx --batch_size 256 --runs 300 --warmup 10
+python ./phase3_benchmark/quantized_onnx.py   --fp32_model checkpoints/distilled/model_distilled.pth   --output_onnx results/models/onnx/Distilled_INT8.onnx   --model_builder models.model_builder:build_discovered_model
+
+C:\Users\Tran Quang Minh\AppData\Local\Programs\Python\Python311

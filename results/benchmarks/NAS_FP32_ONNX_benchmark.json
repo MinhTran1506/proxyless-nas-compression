@@ -1,0 +1,58 @@
+{
+    "system_info": {
+        "platform": "Linux-5.15.153.1-microsoft-standard-WSL2-x86_64-with-glibc2.39",
+        "processor": "x86_64",
+        "cpu_count": 6,
+        "cpu_count_logical": 12,
+        "cpu_freq": 2208.0060000000003,
+        "memory_total_gb": 15.481624603271484,
+        "python_version": "3.12.3",
+        "pytorch_version": "2.5.1+cu121"
+    },
+    "num_threads": 1,
+    "model_size": {
+        "file_size_mb": 3.162533760070801,
+        "total_parameters": "N/A",
+        "trainable_parameters": "N/A",
+        "parameter_size_mb": "N/A",
+        "buffer_size_mb": "N/A",
+        "total_size_mb": 3.162533760070801
+    },
+    "accuracy": {
+        "overall_accuracy": 93.65,
+        "correct": 9365,
+        "total": 10000,
+        "class_accuracies": {
+            "airplane": 94.4,
+            "automobile": 96.1,
+            "bird": 92.4,
+            "cat": 85.3,
+            "deer": 94.9,
+            "dog": 89.2,
+            "frog": 96.0,
+            "horse": 95.5,
+            "ship": 96.4,
+            "truck": 96.3
+        }
+    },
+    "latency": {
+        "mean_ms": 2.7705802539976503,
+        "median_ms": 2.6426330000504095,
+        "std_ms": 0.5565767949582078,
+        "min_ms": 2.063832000203547,
+        "max_ms": 9.03832899984991,
+        "p95_ms": 3.698305450552652,
+        "p99_ms": 4.887313350118347,
+        "num_runs": 1000
+    },
+    "throughput": {
+        "throughput_images_per_sec": 343.4802640705405,
+        "fps": 343.4802640705405,
+        "total_inferences": 3435,
+        "duration_sec": 10.000574587000301,
+        "latency_ms": 2.9113754256187194
+    },
+    "model_name": "NAS_FP32_ONNX",
+    "model_path": "checkpoints/onnx/Original_NAS_FP32.onnx",
+    "description": "Original FP32 Model in ONNX format"
+}
