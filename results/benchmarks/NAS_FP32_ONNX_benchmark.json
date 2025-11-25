@@ -4,8 +4,8 @@
         "processor": "x86_64",
         "cpu_count": 6,
         "cpu_count_logical": 12,
-        "cpu_freq": 2208.0060000000003,
-        "memory_total_gb": 15.481624603271484,
+        "cpu_freq": 2208.0070000000005,
+        "memory_total_gb": 15.481620788574219,
         "python_version": "3.12.3",
         "pytorch_version": "2.5.1+cu121"
     },
@@ -36,21 +36,21 @@
         }
     },
     "latency": {
-        "mean_ms": 2.7705802539976503,
-        "median_ms": 2.6426330000504095,
-        "std_ms": 0.5565767949582078,
-        "min_ms": 2.063832000203547,
-        "max_ms": 9.03832899984991,
-        "p95_ms": 3.698305450552652,
-        "p99_ms": 4.887313350118347,
+        "mean_ms": 3.366734599998381,
+        "median_ms": 3.2053644999905373,
+        "std_ms": 0.6713436553145423,
+        "min_ms": 2.213363000009849,
+        "max_ms": 8.343316000718914,
+        "p95_ms": 4.71954959980394,
+        "p99_ms": 5.396109659532158,
         "num_runs": 1000
     },
     "throughput": {
-        "throughput_images_per_sec": 343.4802640705405,
-        "fps": 343.4802640705405,
-        "total_inferences": 3435,
-        "duration_sec": 10.000574587000301,
-        "latency_ms": 2.9113754256187194
+        "throughput_images_per_sec": 297.576405345355,
+        "fps": 297.576405345355,
+        "total_inferences": 2976,
+        "duration_sec": 10.00079289400037,
+        "latency_ms": 3.3604814831990493
     },
     "model_name": "NAS_FP32_ONNX",
     "model_path": "checkpoints/onnx/Original_NAS_FP32.onnx",

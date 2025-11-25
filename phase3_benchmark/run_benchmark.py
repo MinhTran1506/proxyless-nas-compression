@@ -258,7 +258,7 @@ def main():
     print("Quantizing models to ONNX...")
     
         
-    onnx_quantized_path = os.path.join(onnx_output_dir, f"Model_NAS_INT8.onnx")
+    onnx_quantized_path = os.path.join(onnx_output_dir, f"Model_NAS_Final_INT8.onnx")
     
     if os.path.exists(onnx_quantized_path):
         print(f"✓ ONNX already exists: {onnx_quantized_path}")
@@ -270,7 +270,7 @@ def main():
         except Exception as e:
             print(f"✗ Failed: {e}")
     
-    model_quantized_key = 'Model_NAS_INT8'
+    model_quantized_key = 'Model_NAS_Final_INT8'
     model_quantized_values = {
         "path": f"{onnx_quantized_path}",
         "description": "Quantized model to INT8 format"
@@ -391,9 +391,9 @@ def main():
                 'latency_ms': all_results['NAS_FP32_ONNX']['latency']['mean_ms']
             },
             'Quantized ONNX': {
-                'accuracy': all_results['Model_NAS_INT8']['accuracy']['overall_accuracy'],
-                'size_mb': all_results['Model_NAS_INT8']['model_size']['total_size_mb'],
-                'latency_ms': all_results['Model_NAS_INT8']['latency']['mean_ms']
+                'accuracy': all_results['Model_NAS_Final_INT8']['accuracy']['overall_accuracy'],
+                'size_mb': all_results['Model_NAS_Final_INT8']['model_size']['total_size_mb'],
+                'latency_ms': all_results['Model_NAS_Final_INT8']['latency']['mean_ms']
             }
         }
         

@@ -1,6 +1,6 @@
 # ProxylessNAS Edge Deployment Benchmark Report
 
-Generated: 2025-11-22 23:27:03
+Generated: 2025-11-25 12:09:56
 
 ## Model Information
 
@@ -13,7 +13,7 @@ Generated: 2025-11-22 23:27:03
 - **Platform**: Linux-5.15.153.1-microsoft-standard-WSL2-x86_64-with-glibc2.39
 - **Processor**: x86_64
 - **CPU Cores**: 6
-- **CPU Frequency**: 2208.0060000000003 MHz
+- **CPU Frequency**: 2208.0070000000005 MHz
 - **Threads Used**: 1
 - **PyTorch Version**: 2.5.1+cu121
 
@@ -24,16 +24,16 @@ Generated: 2025-11-22 23:27:03
 
 ## Latency
 
-- **Mean**: 7.90 ms
-- **Median**: 7.43 ms
-- **Std Dev**: 1.92 ms
-- **95th Percentile**: 11.29 ms
-- **99th Percentile**: 14.73 ms
+- **Mean**: 9.73 ms
+- **Median**: 8.89 ms
+- **Std Dev**: 3.07 ms
+- **95th Percentile**: 15.92 ms
+- **99th Percentile**: 20.45 ms
 
 ## Throughput
 
-- **FPS**: 146.03
-- **Images/Second**: 146.03
+- **FPS**: 125.49
+- **Images/Second**: 125.49
 
 ## Model Size
 

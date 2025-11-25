@@ -1,10 +1,8 @@
 """
 Real-time inference demo using webcam or video file
-Demonstrates the quantized model running on edge device (CPU)
+Demonstrates the quantized ONNX model running on edge device (CPU)
 """
 
-import torch
-import torch.nn as nn
 import os
 os.environ['DISPLAY'] = ':0'                     # Force DISPLAY
 os.environ['LIBGL_ALWAYS_INDIRECT'] = '1'        # Already set, but repeat
@@ -20,40 +18,55 @@ import datetime
 project_root = Path(__file__).parent.parent
 sys.path.append(str(project_root))
 
-from phase1_nas.train_searched_model import DiscoveredModel
-import json
+try:
+    import onnxruntime as ort
+except ImportError:
+    print("Error: ONNX Runtime not installed. Please install with: pip install onnxruntime")
+    sys.exit(1)
 
 
 class RealtimeInference:
-    """Real-time inference with FPS tracking"""
+    """Real-time inference with FPS tracking using ONNX Runtime"""
     
-    def __init__(self, model_path, architecture_path, device='cpu'):
-        self.device = torch.device(device)
+    def __init__(self, onnx_model_path, device='cpu'):
+        self.device = device.lower()
         self.save_video = True
-        # Load architecture
-        with open(architecture_path, 'r') as f:
-            architecture = json.load(f)
         
-        # Load model
-        print(f"Loading model from {model_path}...")
+        # Configure ONNX Runtime session
+        session_options = ort.SessionOptions()
+        
+        # Optimize for performance
+        session_options.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
+        session_options.intra_op_num_threads = 1  # Single thread for better latency
+        session_options.execution_mode = ort.ExecutionMode.ORT_SEQUENTIAL
+        
+        # Set execution providers based on device
+        if self.device == 'cuda':
+            providers = ['CUDAExecutionProvider', 'CPUExecutionProvider']
+        else:
+            providers = ['CPUExecutionProvider']
+        
+        # Load ONNX model
+        print(f"Loading ONNX model from {onnx_model_path}...")
         try:
-            # Try loading as quantized model
-            self.model = torch.load(model_path, map_location=self.device)
-            print("Loaded quantized model")
-            self.is_quantized = True
-        except:
-            # Load as normal model
-            self.model = DiscoveredModel(architecture, num_classes=10)
-            checkpoint = torch.load(model_path, map_location=self.device)
-            if 'model_state_dict' in checkpoint:
-                self.model.load_state_dict(checkpoint['model_state_dict'])
-            else:
-                self.model.load_state_dict(checkpoint)
-            print("Loaded FP32 model")
-            self.is_quantized = False
+            self.session = ort.InferenceSession(
+                onnx_model_path, 
+                sess_options=session_options,
+                providers=providers
+            )
+            print(f"✓ ONNX model loaded successfully")
+            print(f"  Execution providers: {self.session.get_providers()}")
+            print(f"  Using: {self.session.get_providers()[0]}")
+        except Exception as e:
+            print(f"Error loading ONNX model: {e}")
+            raise
         
-        self.model.to(self.device)
-        self.model.eval()
+        # Get input/output info
+        self.input_name = self.session.get_inputs()[0].name
+        self.output_name = self.session.get_outputs()[0].name
+        input_shape = self.session.get_inputs()[0].shape
+        print(f"  Input: {self.input_name}, Shape: {input_shape}")
+        print(f"  Output: {self.output_name}")
         
         # CIFAR-10 classes
         self.classes = ['airplane', 'automobile', 'bird', 'cat', 'deer',
@@ -63,12 +76,23 @@ class RealtimeInference:
         self.mean = np.array([0.4914, 0.4822, 0.4465])
         self.std = np.array([0.2023, 0.1994, 0.2010])
         
-        # FPS tracking
+        # Benchmark statistics
+        self.benchmark_data = {
+            'frame_count': 0,
+            'latencies': [],
+            'fps_values': [],
+            'confidences': [],
+            'predictions': [],
+            'start_time': None,
+            'end_time': None
+        }
+        
+        # FPS tracking for display
         self.fps_history = []
         self.max_history = 30
     
     def preprocess_frame(self, frame):
-        """Preprocess frame for model input"""
+        """Preprocess frame for ONNX model input"""
         # Resize to 32x32
         img = cv2.resize(frame, (32, 32))
         
@@ -81,31 +105,42 @@ class RealtimeInference:
         # Normalize with CIFAR-10 mean/std
         img = (img - self.mean) / self.std
         
-        # Convert to tensor and add batch dimension
-        img = torch.from_numpy(img).float().permute(2, 0, 1).unsqueeze(0)
+        # Convert to CHW format and add batch dimension
+        img = np.transpose(img, (2, 0, 1))  # HWC to CHW
+        img = np.expand_dims(img, axis=0)   # Add batch dimension
         
-        return img.to(self.device)
+        return img.astype(np.float32)
     
     def predict(self, frame):
-        """Run inference on frame"""
+        """Run ONNX inference on frame"""
         # Preprocess
-        img_tensor = self.preprocess_frame(frame)
+        img_array = self.preprocess_frame(frame)
         
         # Inference
-        start_time = time.time()
-        with torch.no_grad():
-            output = self.model(img_tensor)
-            probabilities = torch.softmax(output, dim=1)
-            confidence, predicted = torch.max(probabilities, 1)
+        start_time = time.perf_counter()
         
-        inference_time = (time.time() - start_time) * 1000  # ms
+        # Run ONNX inference
+        outputs = self.session.run([self.output_name], {self.input_name: img_array})
+        logits = outputs[0]
+        
+        # Apply softmax and get predictions
+        probabilities = self.softmax(logits)
+        confidence = np.max(probabilities)
+        predicted = np.argmax(probabilities)
+        
+        inference_time = (time.perf_counter() - start_time) * 1000  # ms
         
         # Get results
-        class_idx = predicted.item()
+        class_idx = predicted
         class_name = self.classes[class_idx]
-        conf_value = confidence.item()
+        conf_value = confidence
         
         return class_name, conf_value, inference_time
+    
+    def softmax(self, x):
+        """Compute softmax values for predictions"""
+        exp_x = np.exp(x - np.max(x, axis=1, keepdims=True))
+        return exp_x / np.sum(exp_x, axis=1, keepdims=True)
     
     def draw_info(self, frame, class_name, confidence, fps, inference_time):
         """Draw prediction and stats on frame"""
@@ -117,8 +152,13 @@ class RealtimeInference:
         panel[:] = (40, 40, 40)  # Dark background
         
         # Model type
-        model_type = "INT8 Quantized" if self.is_quantized else "FP32"
+        model_type = "ONNX INT8 Quantized"
         cv2.putText(panel, f"Model: {model_type}", (10, 30),
+                   cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 2)
+        
+        # Device info
+        device_info = f"Device: {self.device.upper()}"
+        cv2.putText(panel, device_info, (width - 200, 30),
                    cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 2)
         
         # Prediction
@@ -141,9 +181,95 @@ class RealtimeInference:
         
         return combined
     
+    def print_benchmark_summary(self):
+        """Print comprehensive benchmark statistics"""
+        if not self.benchmark_data['latencies']:
+            print("No benchmark data collected")
+            return
+        
+        latencies = np.array(self.benchmark_data['latencies'])
+        confidences = np.array(self.benchmark_data['confidences'])
+        fps_values = np.array(self.benchmark_data['fps_values'])
+        
+        total_duration = self.benchmark_data['end_time'] - self.benchmark_data['start_time']
+        
+        print("\n" + "="*70)
+        print("📊 REAL-TIME INFERENCE BENCHMARK SUMMARY")
+        print("="*70)
+        
+        print(f"\n📈 PERFORMANCE STATISTICS:")
+        print(f"  Total Frames Processed: {self.benchmark_data['frame_count']:,}")
+        print(f"  Total Duration: {total_duration:.2f} seconds")
+        print(f"  Overall Average FPS: {self.benchmark_data['frame_count'] / total_duration:.2f}")
+        
+        print(f"\n⏱️  LATENCY (Lower is Better):")
+        print(f"  Average: {np.mean(latencies):.2f} ms")
+        print(f"  Median: {np.median(latencies):.2f} ms")
+        print(f"  Minimum: {np.min(latencies):.2f} ms")
+        print(f"  Maximum: {np.max(latencies):.2f} ms")
+        print(f"  Std Dev: {np.std(latencies):.2f} ms")
+        print(f"  95th Percentile: {np.percentile(latencies, 95):.2f} ms")
+        print(f"  99th Percentile: {np.percentile(latencies, 99):.2f} ms")
+        
+        print(f"\n🎯 CONFIDENCE STATISTICS:")
+        print(f"  Average Confidence: {np.mean(confidences)*100:.2f}%")
+        print(f"  Median Confidence: {np.median(confidences)*100:.2f}%")
+        print(f"  Minimum Confidence: {np.min(confidences)*100:.2f}%")
+        print(f"  Maximum Confidence: {np.max(confidences)*100:.2f}%")
+        print(f"  Std Dev: {np.std(confidences)*100:.2f}%")
+        
+        # Confidence distribution
+        high_conf = np.sum(confidences >= 0.7) / len(confidences) * 100
+        medium_conf = np.sum((confidences >= 0.3) & (confidences < 0.7)) / len(confidences) * 100
+        low_conf = np.sum(confidences < 0.3) / len(confidences) * 100
+        
+        print(f"\n📊 CONFIDENCE DISTRIBUTION:")
+        print(f"  High (≥70%): {high_conf:.1f}%")
+        print(f"  Medium (30-70%): {medium_conf:.1f}%")
+        print(f"  Low (<30%): {low_conf:.1f}%")
+        
+        print(f"\n🔄 THROUGHPUT:")
+        print(f"  Average FPS: {np.mean(fps_values):.2f}")
+        print(f"  Peak FPS: {np.max(fps_values):.2f}")
+        print(f"  Minimum FPS: {np.min(fps_values):.2f}")
+        
+        # Prediction distribution
+        if self.benchmark_data['predictions']:
+            from collections import Counter
+            pred_counts = Counter(self.benchmark_data['predictions'])
+            total_preds = len(self.benchmark_data['predictions'])
+            
+            print(f"\n🎭 PREDICTION DISTRIBUTION:")
+            for class_name in self.classes:
+                count = pred_counts.get(class_name, 0)
+                percentage = (count / total_preds) * 100
+                print(f"  {class_name:>12}: {count:>4} ({percentage:5.1f}%)")
+        
+        print(f"\n💾 MEMORY USAGE:")
+        try:
+            import psutil
+            process = psutil.Process()
+            memory_mb = process.memory_info().rss / 1024 / 1024
+            print(f"  Process Memory: {memory_mb:.1f} MB")
+        except ImportError:
+            print("  Memory info: Install 'psutil' for memory statistics")
+        
+        print("="*70)
+    
     def run_webcam(self, camera_id=0):
         """Run inference on webcam"""
         print(f"Starting webcam {camera_id}...")
+        
+        # Initialize benchmark data
+        self.benchmark_data = {
+            'frame_count': 0,
+            'latencies': [],
+            'fps_values': [],
+            'confidences': [],
+            'predictions': [],
+            'start_time': time.time(),
+            'end_time': None
+        }
         
         # Try different camera backends in order of reliability
         backends = [
@@ -161,8 +287,8 @@ class RealtimeInference:
                 cap = cv2.VideoCapture(camera_id, backend)
                 
                 # Set some properties to help initialization
-                cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
-                cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
+                cap.set(cv2.CAP_PROP_FRAME_WIDTH, 960)
+                cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 1920)
                 cap.set(cv2.CAP_PROP_FPS, 30)
                 
                 # Test if camera works by reading a frame
@@ -235,18 +361,25 @@ class RealtimeInference:
                 fps = 1.0 / (current_time - last_time) if (current_time - last_time) > 0 else 0
                 last_time = current_time
                 
+                # Collect benchmark data
+                self.benchmark_data['frame_count'] += 1
+                self.benchmark_data['latencies'].append(inference_time)
+                self.benchmark_data['fps_values'].append(fps)
+                self.benchmark_data['confidences'].append(confidence)
+                self.benchmark_data['predictions'].append(class_name)
+                
                 # Draw info
                 display_frame = self.draw_info(frame, class_name, confidence, fps, inference_time)
                 
                 # Show frame
-                cv2.imshow('Real-time Inference Demo - Press Q to quit', display_frame)
+                cv2.imshow('Real-time ONNX Inference Demo - Press Q to quit', display_frame)
                 
                 key = cv2.waitKey(1) & 0xFF
                 if key == ord('q'):
                     break
                 elif key == ord('s'):
                     # Save screenshot
-                    filename = f'screenshot_{int(time.time())}.jpg'
+                    filename = f'screenshot_onnx_{int(time.time())}.jpg'
                     cv2.imwrite(filename, display_frame)
                     print(f"Screenshot saved: {filename}")
                 
@@ -257,10 +390,16 @@ class RealtimeInference:
         except Exception as e:
             print(f"Error during capture: {e}")
         finally:
+            # Record end time
+            self.benchmark_data['end_time'] = time.time()
+            
             cap.release()
             cv2.destroyAllWindows()
         
         print(f"\nSession ended. Processed {frame_count} frames")
+        
+        # Print comprehensive benchmark summary
+        self.print_benchmark_summary()
     
     def run_video(self, video_path):
         print(f"Processing video: {video_path}")
@@ -277,9 +416,20 @@ class RealtimeInference:
         
         print(f"Video: {width}x{height} @ {fps_in:.2f} FPS, {total_frames} frames")
         
+        # Initialize benchmark data for video
+        self.benchmark_data = {
+            'frame_count': 0,
+            'latencies': [],
+            'fps_values': [],
+            'confidences': [],
+            'predictions': [],
+            'start_time': time.time(),
+            'end_time': None
+        }
+        
         # === CREATE OUTPUT VIDEO ===
         timestamp = time.strftime("%Y%m%d_%H%M%S")
-        output_path = f"output_quantized_demo_{timestamp}.mp4"
+        output_path = f"output_onnx_demo_{timestamp}.mp4"
         fourcc = cv2.VideoWriter_fourcc(*'mp4v')
         # Panel adds 150px height
         out_height = height + 150
@@ -302,6 +452,13 @@ class RealtimeInference:
                 self.fps_history.pop(0)
             fps_display = np.mean(self.fps_history)
             
+            # Collect benchmark data
+            self.benchmark_data['frame_count'] += 1
+            self.benchmark_data['latencies'].append(inference_time)
+            self.benchmark_data['fps_values'].append(fps_display)
+            self.benchmark_data['confidences'].append(confidence)
+            self.benchmark_data['predictions'].append(class_name)
+            
             # Draw overlay
             display_frame = self.draw_info(frame, class_name, confidence, fps_display, inference_time)
             
@@ -314,65 +471,99 @@ class RealtimeInference:
                 print(f"  Processed {frame_count}/{total_frames} frames | "
                       f"FPS: {fps_display:.1f} | Latency: {inference_time:.1f}ms")
         
+        # Record end time and print summary
+        self.benchmark_data['end_time'] = time.time()
+        
         # Cleanup
         cap.release()
         self.writer.release()
         
         print(f"\nDONE! Output video saved as:\n   {output_path}")
         print(f"   Average FPS: {fps_display:.1f} | Final latency: {inference_time:.1f}ms")
+        
+        # Print benchmark summary for video
+        self.print_benchmark_summary()
     
     def benchmark_mode(self, num_iterations=1000):
         """Run benchmark without display"""
-        print(f"Running benchmark ({num_iterations} iterations)...")
+        print(f"Running ONNX benchmark ({num_iterations} iterations)...")
         
         # Create dummy frame
         dummy_frame = np.random.randint(0, 255, (480, 640, 3), dtype=np.uint8)
         
-        latencies = []
+        # Initialize benchmark data
+        self.benchmark_data = {
+            'frame_count': 0,
+            'latencies': [],
+            'fps_values': [],
+            'confidences': [],
+            'predictions': [],
+            'start_time': time.time(),
+            'end_time': None
+        }
         
+        # Warmup
+        print("Running warmup...")
+        for _ in range(100):
+            self.predict(dummy_frame)
+        
+        print("Starting benchmark...")
         for i in range(num_iterations):
-            _, _, inference_time = self.predict(dummy_frame)
-            latencies.append(inference_time)
+            class_name, confidence, inference_time = self.predict(dummy_frame)
+            
+            # Collect benchmark data
+            self.benchmark_data['frame_count'] += 1
+            self.benchmark_data['latencies'].append(inference_time)
+            self.benchmark_data['fps_values'].append(1000.0 / inference_time)
+            self.benchmark_data['confidences'].append(confidence)
+            self.benchmark_data['predictions'].append(class_name)
             
             if (i + 1) % 100 == 0:
                 print(f"  Progress: {i+1}/{num_iterations}")
         
-        latencies = np.array(latencies)
+        # Record end time
+        self.benchmark_data['end_time'] = time.time()
         
-        print("\nBenchmark Results:")
-        print(f"  Mean latency: {np.mean(latencies):.2f} ms")
-        print(f"  Median latency: {np.median(latencies):.2f} ms")
-        print(f"  Std latency: {np.std(latencies):.2f} ms")
-        print(f"  Min latency: {np.min(latencies):.2f} ms")
-        print(f"  Max latency: {np.max(latencies):.2f} ms")
-        print(f"  P95 latency: {np.percentile(latencies, 95):.2f} ms")
-        print(f"  P99 latency: {np.percentile(latencies, 99):.2f} ms")
-        print(f"  Average FPS: {1000.0/np.mean(latencies):.2f}")
+        # Print comprehensive benchmark summary
+        self.print_benchmark_summary()
 
 
 def main():
-    parser = argparse.ArgumentParser(description='Real-time Inference Demo')
+    parser = argparse.ArgumentParser(description='Real-time ONNX Inference Demo')
     parser.add_argument('--model', type=str, 
-                       default='checkpoints/quantized/Model_NAS_Final_INT8.pth',
-                       help='Path to model')
-    parser.add_argument('--arch', type=str,
-                       default='results/architectures/discovered_architecture.json',
-                       help='Path to architecture JSON')
+                       default='checkpoints/onnx/Model_NAS_Final_INT8.onnx',
+                       help='Path to ONNX model')
     parser.add_argument('--source', type=str, default='webcam',
                        help='Source: webcam, video path, or benchmark')
     parser.add_argument('--camera', type=int, default=0,
                        help='Camera ID for webcam')
     parser.add_argument('--device', type=str, default='cpu',
+                       choices=['cpu', 'cuda'],
                        help='Device: cpu or cuda')
     
     args = parser.parse_args()
     
     print("="*60)
-    print("Real-time Inference Demo")
+    print("Real-time ONNX Inference Demo")
+    print("="*60)
+    print(f"Model: {args.model}")
+    print(f"Device: {args.device}")
+    print(f"Source: {args.source}")
     print("="*60)
 
-    # Initialize
-    demo = RealtimeInference(args.model, args.arch, args.device)
+    # Check if ONNX model exists
+    if not os.path.exists(args.model):
+        print(f"Error: ONNX model not found at {args.model}")
+        print("\nAvailable ONNX models:")
+        onnx_dir = "checkpoints/onnx"
+        if os.path.exists(onnx_dir):
+            for file in os.listdir(onnx_dir):
+                if file.endswith('.onnx'):
+                    print(f"  - {os.path.join(onnx_dir, file)}")
+        return
+
+    # Initialize ONNX inference
+    demo = RealtimeInference(args.model, args.device)
     
     # Run based on source
     if args.source == 'webcam':
@@ -381,7 +572,10 @@ def main():
         demo.benchmark_mode()
     else:
         # Assume video file path
-        demo.run_video(args.source)
+        if os.path.exists(args.source):
+            demo.run_video(args.source)
+        else:
+            print(f"Error: Video file not found at {args.source}")
 
 
 if __name__ == '__main__':

@@ -4,9 +4,9 @@ This report summarizes the complete NAS research, compression, and benchmarking 
 ## Model Comparison Table
 | Model | Accuracy | Latency (ms) | FPS | Size (MB) | Speedup | Compression |
 |-------|----------|--------------|-----|-----------|---------|-------------|
-| Original_NAS_FP32 | 93.65% | 7.90 | 146.0 | 3.18 | 1.00x | 1.00x |
-| NAS_FP32_ONNX | 93.65% | 2.77 | 343.5 | 3.16 | 2.85x | 1.01x |
-| Model_NAS_INT8 | 92.97% | 3.49 | 287.3 | 1.12 | 2.26x | 2.84x |
+| Original_NAS_FP32 | 93.65% | 9.73 | 125.5 | 3.18 | 1.00x | 1.00x |
+| NAS_FP32_ONNX | 93.65% | 3.37 | 297.6 | 3.16 | 2.89x | 1.01x |
+| Model_NAS_Final_INT8 | 93.10% | 4.07 | 259.6 | 1.12 | 2.39x | 2.84x |
 
 ## Key Findings
 

@@ -28,7 +28,8 @@ venv/
 ENV/
 env/
 .venv
-
+.wvenv/
+.wvenv
 # PyTorch
 *.ckpt
 *.pkl

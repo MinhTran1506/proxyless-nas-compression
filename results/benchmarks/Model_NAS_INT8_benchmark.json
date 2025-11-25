@@ -4,55 +4,55 @@
         "processor": "x86_64",
         "cpu_count": 6,
         "cpu_count_logical": 12,
-        "cpu_freq": 2208.0060000000003,
-        "memory_total_gb": 15.481624603271484,
+        "cpu_freq": 2208.0070000000005,
+        "memory_total_gb": 15.481620788574219,
         "python_version": "3.12.3",
         "pytorch_version": "2.5.1+cu121"
     },
     "num_threads": 1,
     "model_size": {
-        "file_size_mb": 1.119476318359375,
+        "file_size_mb": 1.1194343566894531,
         "total_parameters": "N/A",
         "trainable_parameters": "N/A",
         "parameter_size_mb": "N/A",
         "buffer_size_mb": "N/A",
-        "total_size_mb": 1.119476318359375
+        "total_size_mb": 1.1194343566894531
     },
     "accuracy": {
-        "overall_accuracy": 92.97,
-        "correct": 9297,
+        "overall_accuracy": 93.1,
+        "correct": 9310,
         "total": 10000,
         "class_accuracies": {
-            "airplane": 94.1,
-            "automobile": 95.9,
-            "bird": 91.6,
+            "airplane": 94.3,
+            "automobile": 95.5,
+            "bird": 91.4,
             "cat": 83.9,
-            "deer": 94.3,
+            "deer": 94.4,
             "dog": 89.0,
-            "frog": 94.8,
-            "horse": 94.8,
+            "frog": 95.4,
+            "horse": 95.3,
             "ship": 95.2,
-            "truck": 96.1
+            "truck": 96.6
         }
     },
     "latency": {
-        "mean_ms": 3.489862945988534,
-        "median_ms": 3.398018999632768,
-        "std_ms": 0.6264946096097483,
-        "min_ms": 2.5693719999253517,
-        "max_ms": 9.720174999529263,
-        "p95_ms": 4.504763149725477,
-        "p99_ms": 5.767944480030565,
+        "mean_ms": 2.9668875839995508,
+        "median_ms": 2.9900330000032227,
+        "std_ms": 0.26207443566614735,
+        "min_ms": 2.3686000000111562,
+        "max_ms": 5.407722999962061,
+        "p95_ms": 3.3129537000235127,
+        "p99_ms": 3.617063990006386,
         "num_runs": 1000
     },
     "throughput": {
-        "throughput_images_per_sec": 287.26245419396605,
-        "fps": 287.26245419396605,
-        "total_inferences": 2873,
-        "duration_sec": 10.001307021000684,
-        "latency_ms": 3.481137146188891
+        "throughput_images_per_sec": 328.21676393327203,
+        "fps": 328.21676393327203,
+        "total_inferences": 3283,
+        "duration_sec": 10.002536008999982,
+        "latency_ms": 3.046766984160823
     },
     "model_name": "Model_NAS_INT8",
-    "model_path": "checkpoints/onnx/Model_NAS_INT8.onnx",
+    "model_path": "checkpoints/onnx/Model_NAS_Final_INT8.onnx",
     "description": "Quantized model to INT8 format"
 }
